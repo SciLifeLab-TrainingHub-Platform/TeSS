@@ -21,8 +21,20 @@ class SitemapTest < ActionDispatch::IntegrationTest
     assert_includes urls, learning_path_url(learning_paths(:one))
   end
 
+  test 'only lists approved events and courses' do
+    with_settings(feature: { courses: true }) do
+      SitemapGenerator::Interpreter.run(verbose: false)
+    end
+    urls = parse
+    assert_includes urls, 'http://www.example.com/courses'
+    assert_includes urls, course_url(courses(:approved_course))
+    refute_includes urls, course_url(courses(:one))
+    assert_includes urls, event_url(events(:one))
+    refute_includes urls, event_url(events(:month_long_event))
+  end
+
   test 'excludes disabled features from sitemap' do
-    with_settings(feature: { materials: false, events: false, content_providers: false, workflows: false, collections: false, learning_paths: false }) do
+    with_settings(feature: { materials: false, events: false, courses: false, content_providers: false, workflows: false, collections: false, learning_paths: false }) do
       SitemapGenerator::Interpreter.run(verbose: false)
     end
     urls = parse
@@ -31,6 +43,7 @@ class SitemapTest < ActionDispatch::IntegrationTest
     refute_includes urls, 'http://www.example.com/materials'
     refute_includes urls, material_url(materials(:good_material))
     refute_includes urls, event_url(events(:one))
+    refute_includes urls, course_url(courses(:approved_course))
     refute_includes urls, content_provider_url(content_providers(:goblet))
     refute_includes urls, workflow_url(workflows(:one))
     refute_includes urls, collection_url(collections(:one))
