@@ -19,8 +19,10 @@ Disallow: /
 User-agent: *
 Disallow: /*?
 Allow: /courses?page=
+Disallow: /courses?page=*&
 Disallow: /users/
 Disallow: /*.json$
+Disallow: /*.json_api$
 Disallow: /*.csv$
 Disallow: /*.ics$
 Crawl-delay: 10

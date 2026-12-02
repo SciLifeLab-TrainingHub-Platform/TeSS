@@ -2,10 +2,12 @@
 SitemapGenerator::Sitemap.default_host = TeSS::Config.base_url
 
 SitemapGenerator::Sitemap.create(compress: false, sitemaps_path: Rails.env.test? ? 'test_sitemaps/' : 'sitemaps/', include_root: false) do
+  # Logged-out listings hide shadowbanned users' content; keep it out of the sitemap too.
+  shadowbanned = User.shadowbanned.select(:id)
   types = {
     materials: { resources: Material.from_verified_users, changefreq: 'daily', priority: 0.7 },
-    events: { resources: Event.from_verified_users.approved, changefreq: 'daily', priority: 0.7 },
-    courses: { resources: Course.from_verified_users.approved, changefreq: 'daily', priority: 0.7 },
+    events: { resources: Event.from_verified_users.approved.where.not(user_id: shadowbanned), changefreq: 'daily', priority: 0.7 },
+    courses: { resources: Course.from_verified_users.approved.where.not(user_id: shadowbanned), changefreq: 'daily', priority: 0.7 },
     content_providers: { resources: ContentProvider, changefreq: 'weekly', priority: 0.4 },
     workflows: { resources: Workflow.from_verified_users.visible_by(nil), changefreq: 'daily', priority: 0.6 },
     collections: { resources: Collection.from_verified_users.visible_by(nil), changefreq: 'daily', priority: 0.6 },
