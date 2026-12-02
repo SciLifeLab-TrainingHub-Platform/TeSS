@@ -4,7 +4,7 @@ on: [push, pull_request]
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # ubuntu-latest (26.04) has no Ruby 3.2.5 build and fails to compile bootsnap 1.16
     env:
       DB_HOST: localhost
       DB_NAME: tess

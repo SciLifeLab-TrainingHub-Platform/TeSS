@@ -15,7 +15,7 @@ on:
 jobs:
   test:
     name: Run Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # ubuntu-latest (26.04) has no Ruby 3.2.5 build and fails to compile bootsnap 1.16
     
     # Services: PostgreSQL and Redis run in background
     services:

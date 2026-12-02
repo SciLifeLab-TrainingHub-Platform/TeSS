@@ -10,7 +10,7 @@ on:
 jobs:
   rubocop:
     name: Rubocop
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # ubuntu-latest (26.04) has no Ruby 3.2.5 build and fails to compile bootsnap 1.16
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
